@@ -1,0 +1,24 @@
+{
+  "roster": [
+    "0000-olympia-core",
+    "0001-antigravity",
+    "0002-frontend",
+    "0003-backend",
+    "0004-qa",
+    "0005-devops",
+    "0006-research",
+    "0007-design",
+    "0008-data",
+    "0009-support"
+  ],
+  "stack": {
+    "frontend": "HTML/CSS/JS (Vanilla)",
+    "backend": "Node.js / Python (TBD based on prompt)",
+    "database": "TBD"
+  },
+  "mcp_servers_required": [
+    "github-mcp-server",
+    "notion-mcp-server"
+  ],
+  "memory_sync_interval": "15m"
+}

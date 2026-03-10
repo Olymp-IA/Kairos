@@ -1,0 +1,52 @@
+/* OLYMP-IA Global Brand Tokens */
+
+:root {
+  /* Colors */
+  --olympia-gold: #D4AF37;
+  --olympia-gold-muted: #C9A84C;
+  --olympia-gold-glow: rgba(212, 175, 55, 0.45);
+  --olympia-gold-glow-soft: rgba(212, 175, 55, 0.15);
+  
+  --olympia-bg: #0a0a0a;
+  --olympia-bg-elevated: #121212;
+  --olympia-bg-glass: rgba(10, 10, 10, 0.7);
+  
+  --olympia-text: #ffffff;
+  --olympia-text-secondary: #a0a0a0;
+  
+  /* Typography */
+  --olympia-font-headings: 'Cinzel', serif;
+  --olympia-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  
+  /* Effects (Style 28 & Style 3) */
+  --olympia-blur: 12px;
+  --olympia-glass-border: 1px solid rgba(212, 175, 55, 0.1);
+  --olympia-shadow-dimensional: 0 10px 30px -10px rgba(0,0,0,0.5), 0 0 20px rgba(212, 175, 55, 0.05);
+  
+  /* Transitions (Style 19) */
+  --olympia-transition: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* Layout (Style 21) */
+  --olympia-bento-gap: 1rem;
+  --olympia-bento-radius: 16px;
+}
+
+/* Base styles for quick adoption */
+.olympia-glass {
+  background: var(--olympia-bg-glass);
+  backdrop-filter: blur(var(--olympia-blur));
+  -webkit-backdrop-filter: blur(var(--olympia-blur));
+  border: var(--olympia-glass-border);
+  box-shadow: var(--olympia-shadow-dimensional);
+}
+
+.olympia-gold-text {
+  color: var(--olympia-gold);
+  text-shadow: 0 0 8px var(--olympia-gold-glow-soft);
+}
+
+.olympia-glow-hover:hover {
+  box-shadow: 0 0 30px var(--olympia-gold-glow-soft);
+  transform: translateY(-2px);
+  transition: var(--olympia-transition);
+}

@@ -1,0 +1,55 @@
+{
+    "name": "OLYMP-IA Design System",
+    "version": "1.0.0",
+    "tokens": {
+        "colors": {
+            "brand": {
+                "gold": {
+                    "primary": "#D4AF37",
+                    "muted": "#C9A84C",
+                    "glow": "rgba(212, 175, 55, 0.45)",
+                    "glow-soft": "rgba(212, 175, 55, 0.15)"
+                },
+                "background": {
+                    "pure": "#0a0a0a",
+                    "elevated": "#121212",
+                    "glass": "rgba(10, 10, 10, 0.7)"
+                },
+                "text": {
+                    "primary": "#ffffff",
+                    "secondary": "#a0a0a0",
+                    "gold": "#D4AF37"
+                }
+            }
+        },
+        "typography": {
+            "headings": {
+                "family": "'Cinzel', serif",
+                "weight": "700"
+            },
+            "body": {
+                "family": "'Inter', 'Segoe UI', sans-serif",
+                "weight": "400"
+            }
+        },
+        "effects": {
+            "glassmorphism": {
+                "blur": "12px",
+                "border": "1px solid rgba(212, 175, 55, 0.1)"
+            },
+            "layering": {
+                "style-28": "0 10px 30px -10px rgba(0,0,0,0.5), 0 0 20px rgba(212, 175, 55, 0.05)"
+            },
+            "transitions": {
+                "standard": "cubic-bezier(0.4, 0, 0.2, 1)",
+                "duration": "300ms"
+            }
+        },
+        "grid": {
+            "bento": {
+                "gap": "1rem",
+                "radius": "16px"
+            }
+        }
+    }
+}

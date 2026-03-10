@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAIROS — Sistema de Identidad Visual</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=JetBrains+Mono:wght@300;400;500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:        #080808;
+    --black-panel:  #111111;
+    --black-card:   #181818;
+    --border:       #2a2a2a;
+    --border-light: #3a3a3a;
+    --text:         #E8E0D0;
+    --text-muted:   #7a7060;
+    --gold:         #C9A84C;
+    --gold-bright:  #E2C36A;
+    --gold-dim:     #8B6914;
+    --gold-glow:    rgba(201,168,76,0.15);
+    --gold-glow2:   rgba(201,168,76,0.08);
+    --amber:        #D4956A;
+    --amber-dim:    rgba(212,149,106,0.1);
+    --white:        #FFFFFF;
+    --radius:       2px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── UTILITIES ── */
+  .mono       { font-family: 'JetBrains Mono', monospace; }
+  .cinzel     { font-family: 'Cinzel', serif; }
+  .cinzel-dec { font-family: 'Cinzel Decorative', serif; }
+  .garamond   { font-family: 'EB Garamond', serif; }
+
+  .gold       { color: var(--gold); }
+  .muted      { color: var(--text-muted); }
+
+  .text-gradient {
+    background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 50%, var(--gold-dim) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .section-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-light), transparent);
+    margin: 80px 0;
+  }
+
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--black);
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 60%, rgba(201,168,76,0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 30% 30% at 50% 50%, rgba(201,168,76,0.06) 0%, transparent 60%);
+  }
+
+  .hero-lines {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0.3;
+  }
+
+  .hero-lines::before,
+  .hero-lines::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    animation: breathe 6s ease-in-out infinite;
+  }
+
+  .hero-lines::before {
+    width: 340px; height: 340px;
+    animation-delay: 0s;
+  }
+
+  .hero-lines::after {
+    width: 520px; height: 520px;
+    animation-delay: 1.5s;
+    opacity: 0.4;
+  }
+
+  @keyframes breathe {
+    0%, 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(1); }
+    50%       { opacity: 0.4;  transform: translate(-50%, -50%) scale(1.02); }
+  }
+
+  .hero-ring-3 {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.08);
+    animation: breathe 6s ease-in-out infinite 3s;
+  }
+
+  .kairos-symbol {
+    position: relative;
+    z-index: 2;
+    width: 90px;
+    height: 90px;
+    margin-bottom: 32px;
+  }
+
+  .kairos-symbol svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 20px rgba(201,168,76,0.4));
+    animation: symbolGlow 4s ease-in-out infinite;
+  }
+
+  @keyframes symbolGlow {
+    0%, 100% { filter: drop-shadow(0 0 15px rgba(201,168,76,0.3)); }
+    50%       { filter: drop-shadow(0 0 30px rgba(201,168,76,0.6)); }
+  }
+
+  .hero-wordmark {
+    position: relative;
+    z-index: 2;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: 18px;
+    text-indent: 18px;
+    background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 40%, var(--gold-dim) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .hero-tagline {
+    position: relative;
+    z-index: 2;
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    margin-bottom: 56px;
+  }
+
+  .hero-meta {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .hero-meta-item {
+    text-align: center;
+  }
+
+  .hero-meta-val {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    opacity: 0.6;
+    text-transform: uppercase;
+  }
+
+  .hero-meta-sep {
+    width: 1px;
+    height: 30px;
+    background: var(--border-light);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scroll-hint span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50%       { opacity: 0.8; transform: scaleY(1.1); }
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    margin-bottom: 48px;
+  }
+
+  .section-header .label {
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 2px;
+    line-height: 1.3;
+  }
+
+  .section-desc {
+    margin-top: 12px;
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 560px;
+    line-height: 1.8;
+  }
+
+  /* ── COLOR PALETTE ── */
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .swatch-color {
+    height: 80px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .swatch-color.has-glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, currentColor 0%, transparent 70%);
+    opacity: 0.3;
+  }
+
+  .swatch-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .swatch-hex {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  .swatch-role {
+    font-family: 'EB Garamond', serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .type-specimens {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .type-specimen {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 32px;
+    align-items: start;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .type-specimen:last-child {
+    border-bottom: none;
+  }
+
+  .type-meta {
+    padding-top: 4px;
+  }
+
+  .type-meta .label {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .type-meta-name {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .type-meta-use {
+    font-family: 'EB Garamond', serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .type-sample-h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+  }
+
+  .type-sample-h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .type-sample-h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .type-sample-body {
+    font-family: 'EB Garamond', serif;
+    font-size: 17px;
+    line-height: 1.9;
+    color: var(--text);
+  }
+
+  .type-sample-body em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .type-sample-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--gold);
+    opacity: 0.7;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 2;
+  }
+
+  /* ── LOGO SYSTEM ── */
+  .logo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .logo-variant {
+    padding: 48px 32px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    position: relative;
+  }
+
+  .logo-variant::before {
+    content: attr(data-label);
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .logo-variant.dark-bg  { background: var(--black); }
+  .logo-variant.panel-bg { background: var(--black-panel); }
+  .logo-variant.light-bg { background: var(--text); }
+
+  .logo-mark-lg {
+    width: 64px;
+    height: 64px;
+    filter: drop-shadow(0 0 16px rgba(201,168,76,0.35));
+  }
+
+  .logo-mark-sm {
+    width: 40px;
+    height: 40px;
+  }
+
+  .logo-wordmark-lg {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 28px;
+    letter-spacing: 10px;
+    text-indent: 10px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+  }
+
+  .logo-wordmark-dark {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 28px;
+    letter-spacing: 10px;
+    text-indent: 10px;
+    color: var(--black);
+    font-weight: 700;
+  }
+
+  .logo-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    opacity: 0.6;
+    text-transform: uppercase;
+  }
+
+  .logo-sub-dark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--black);
+    opacity: 0.5;
+    text-transform: uppercase;
+  }
+
+  /* ── UI COMPONENTS ── */
+  .components-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  .comp-group-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    opacity: 0.6;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-kairos {
+    background: transparent;
+    border: 1px solid var(--border-light);
+    color: var(--text-muted);
+    padding: 12px 28px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-kairos::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold-glow);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .btn-kairos:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 20px rgba(201,168,76,0.12), inset 0 0 20px rgba(201,168,76,0.04);
+  }
+
+  .btn-kairos:hover::after { opacity: 1; }
+
+  .btn-kairos.primary {
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.25));
+    border-color: rgba(201,168,76,0.5);
+    color: var(--gold);
+    box-shadow: 0 0 24px rgba(201,168,76,0.12), inset 0 0 24px rgba(201,168,76,0.06);
+  }
+
+  .btn-kairos.primary:hover {
+    background: linear-gradient(135deg, rgba(201,168,76,0.22), rgba(201,168,76,0.35));
+    border-color: var(--gold);
+    box-shadow: 0 0 32px rgba(201,168,76,0.25), inset 0 0 24px rgba(201,168,76,0.1);
+  }
+
+  .btn-kairos.ghost {
+    border-color: transparent;
+    color: var(--text-muted);
+  }
+
+  .btn-kairos.ghost:hover {
+    border-color: var(--border-light);
+    color: var(--text);
+    box-shadow: none;
+  }
+
+  .btn-kairos.sm {
+    padding: 8px 18px;
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .btn-kairos.icon-btn {
+    padding: 10px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Input */
+  .input-kairos {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-light);
+    padding: 14px 0;
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    width: 100%;
+    transition: border-color 0.3s ease;
+    position: relative;
+  }
+
+  .input-kairos::placeholder { color: var(--text-muted); opacity: 0.5; }
+  .input-kairos:focus { border-color: var(--gold); }
+
+  .input-wrap {
+    position: relative;
+    max-width: 360px;
+  }
+
+  .input-underline {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+
+  .input-wrap:focus-within .input-underline { width: 100%; }
+
+  .input-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  /* Cards */
+  .card-kairos {
+    background: var(--black-card);
+    border: 1px solid var(--border);
+    padding: 28px;
+    position: relative;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card-kairos:hover {
+    border-color: var(--gold-dim);
+    box-shadow: 0 0 32px rgba(201,168,76,0.06);
+  }
+
+  .card-kairos::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0;
+    background: var(--gold);
+    transition: height 0.3s ease;
+  }
+
+  .card-kairos:hover::before { height: 100%; }
+
+  .card-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    opacity: 0.5;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .card-body {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+
+  .card-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    opacity: 0.5;
+    text-transform: uppercase;
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 3px 8px;
+  }
+
+  .cards-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  /* ── DIARY SCREEN MOCKUP ── */
+  .screen-mockup {
+    background: var(--black-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.05);
+  }
+
+  .screen-topbar {
+    background: var(--black);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .screen-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .screen-topbar-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .screen-topbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border-light);
+  }
+
+  .screen-topbar-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .screen-topbar-right {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .screen-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0.4;
+    animation: dotPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes dotPulse {
+    0%,100% { opacity: 0.2; }
+    50%      { opacity: 0.7; }
+  }
+
+  .screen-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    opacity: 0.5;
+  }
+
+  .screen-body {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+  }
+
+  .screen-sidebar {
+    background: var(--black);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+  }
+
+  .sidebar-period {
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .sidebar-period.active {
+    background: var(--gold-glow2);
+  }
+
+  .sidebar-period.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--gold);
+  }
+
+  .period-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .sidebar-period.active .period-label { color: var(--gold); }
+
+  .period-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    opacity: 0.5;
+    letter-spacing: 1px;
+  }
+
+  .screen-main {
+    padding: 32px;
+  }
+
+  .entry-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .entry-date-big {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    opacity: 0.6;
+    text-transform: uppercase;
+  }
+
+  .entry-period-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    border: 1px solid var(--border-light);
+    padding: 3px 10px;
+    opacity: 0.6;
+  }
+
+  .entry-text {
+    font-family: 'EB Garamond', serif;
+    font-size: 17px;
+    line-height: 2;
+    color: var(--text);
+    margin-bottom: 32px;
+  }
+
+  .entry-text em { color: var(--gold); font-style: italic; }
+
+  .entry-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .entry-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    opacity: 0.6;
+  }
+
+  .entry-tag.gold-tag {
+    border-color: rgba(201,168,76,0.3);
+    color: var(--gold);
+  }
+
+  .write-area {
+    background: var(--black);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    margin-top: 24px;
+    position: relative;
+  }
+
+  .write-area-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.9;
+    resize: none;
+    min-height: 80px;
+  }
+
+  .write-area-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.35;
+    font-style: italic;
+  }
+
+  .write-area-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .write-area-tools {
+    display: flex;
+    gap: 12px;
+  }
+
+  .tool-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    opacity: 0.5;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    background: none;
+    border: none;
+  }
+
+  .tool-btn:hover { opacity: 1; color: var(--gold); }
+
+  /* ── MESSAGE FUTURE MOCKUP ── */
+  .msg-future {
+    background: var(--black-panel);
+    border: 1px solid var(--border);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .msg-future::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .msg-future-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .msg-icon {
+    width: 44px; height: 44px;
+    border: 1px solid rgba(201,168,76,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+  }
+
+  .msg-future-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .msg-future-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--gold);
+    opacity: 0.5;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .msg-recipients {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .msg-recipient {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    background: var(--black);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .msg-recipient:hover { border-color: var(--gold-dim); }
+
+  .msg-recipient.sealed {
+    border-color: rgba(201,168,76,0.25);
+    background: rgba(201,168,76,0.03);
+  }
+
+  .recipient-avatar {
+    width: 32px; height: 32px;
+    background: var(--black-card);
+    border: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .msg-recipient.sealed .recipient-avatar {
+    border-color: rgba(201,168,76,0.4);
+    color: var(--gold);
+  }
+
+  .recipient-info { flex: 1; }
+
+  .recipient-name {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .recipient-trigger {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    opacity: 0.5;
+    letter-spacing: 1px;
+  }
+
+  .msg-recipient.sealed .recipient-trigger { color: var(--gold); opacity: 0.5; }
+
+  .recipient-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .status-sealed { color: var(--gold); opacity: 0.6; }
+  .status-draft  { color: var(--text-muted); opacity: 0.4; }
+
+  /* ── ICON SYSTEM ── */
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 24px;
+  }
+
+  .icon-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon-box {
+    width: 48px; height: 48px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: all 0.25s ease;
+    cursor: pointer;
+  }
+
+  .icon-box:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 16px rgba(201,168,76,0.1);
+  }
+
+  .icon-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.5px;
+    opacity: 0.5;
+  }
+
+  /* ── PRINCIPLES ── */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .principle {
+    padding: 32px 24px;
+    border: 1px solid var(--border);
+    background: var(--black-card);
+    position: relative;
+  }
+
+  .principle-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 36px;
+    color: var(--gold);
+    opacity: 0.12;
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    line-height: 1;
+  }
+
+  .principle-title {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .principle-body {
+    font-family: 'EB Garamond', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+
+  /* ── FOOTER NOTE ── */
+  .footer-note {
+    padding: 64px 0 80px;
+    text-align: center;
+  }
+
+  .footer-wordmark {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 20px;
+    letter-spacing: 8px;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+
+  .footer-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    opacity: 0.35;
+  }
+
+  /* ── SECTION SPACING ── */
+  .section {
+    padding: 96px 0;
+  }
+
+  .section:first-of-type {
+    padding-top: 0;
+  }
+
+  /* ── HORIZONTAL RULE GOLD ── */
+  .hr-gold {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--gold-dim) 30%, var(--gold) 50%, var(--gold-dim) 70%, transparent 100%);
+    margin: 0;
+    opacity: 0.4;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-ring-3"></div>
+
+  <!-- Kairos Symbol SVG -->
+  <div class="kairos-symbol">
+    <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer ring -->
+      <circle cx="45" cy="45" r="42" stroke="#C9A84C" stroke-width="1" opacity="0.5"/>
+      <!-- Inner ring -->
+      <circle cx="45" cy="45" r="32" stroke="#C9A84C" stroke-width="0.5" opacity="0.3"/>
+      <!-- Hourglass / K symbol -->
+      <path d="M30 22 L45 45 L30 68" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+      <path d="M45 45 L62 28" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+      <path d="M45 45 L62 62" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+      <!-- Center dot -->
+      <circle cx="45" cy="45" r="3" fill="#C9A84C" opacity="0.9"/>
+      <!-- Top mark -->
+      <line x1="45" y1="3" x2="45" y2="10" stroke="#C9A84C" stroke-width="1" opacity="0.4"/>
+      <!-- Tick marks -->
+      <line x1="3" y1="45" x2="10" y2="45" stroke="#C9A84C" stroke-width="1" opacity="0.4"/>
+      <line x1="80" y1="45" x2="87" y2="45" stroke="#C9A84C" stroke-width="1" opacity="0.4"/>
+      <line x1="45" y1="80" x2="45" y2="87" stroke="#C9A84C" stroke-width="1" opacity="0.4"/>
+    </svg>
+  </div>
+
+  <div class="hero-wordmark">KAIROS</div>
+  <div class="hero-tagline">El momento que importa. Preservado para siempre.</div>
+
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <div class="hero-meta-val">Sistema de Identidad Visual</div>
+    </div>
+    <div class="hero-meta-sep"></div>
+    <div class="hero-meta-item">
+      <div class="hero-meta-val">OLYMP-IA Universe</div>
+    </div>
+    <div class="hero-meta-sep"></div>
+    <div class="hero-meta-item">
+      <div class="hero-meta-val">Versión 1.0</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Explorar</span>
+  </div>
+</section>
+
+<div class="hr-gold"></div>
+
+<!-- ══════════════════════════════════════════════════════════ PRINCIPLES -->
+<div class="section">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="label">Principios de Diseño</span>
+      <h2 class="section-title">La Filosofía Visual</h2>
+      <p class="section-desc">KAIROS hereda el ADN de OLYMP-IA — oscuridad, oro, precisión tipográfica — pero lo adapta al tono íntimo de un diario de vida. Menos táctico. Más contemplativo.</p>
+    </div>
+    <div class="principles">
+      <div class="principle">
+        <div class="principle-num">01</div>
+        <div class="principle-title">Contemplativo</div>
+        <div class="principle-body">El espacio visual invita a la reflexión. No hay urgencia, no hay ruido. La oscuridad no es amenazante — es privada.</div>
+      </div>
+      <div class="principle">
+        <div class="principle-num">02</div>
+        <div class="principle-title">Permanente</div>
+        <div class="principle-body">Cada elemento visual comunica solidez y longevidad. Este producto estará aquí en 50 años. El diseño lo refleja.</div>
+      </div>
+      <div class="principle">
+        <div class="principle-num">03</div>
+        <div class="principle-title">Honesto</div>
+        <div class="principle-body">Sin decoración vacía. Cada elemento tiene propósito. La austeridad es una declaración de respeto hacia el usuario.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin: 0;"></div>
+
+<!-- ══════════════════════════════════════════════════════════ COLORS -->
+<div class="section">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="label">Sistema de Color</span>
+      <h2 class="section-title">Paleta KAIROS</h2>
+      <p class="section-desc">Derivada directamente de OLYMP-IA. El negro profundo como base, el oro como alma. El ámbar como calidez única de KAIROS — la luz de la vela, no el neón.</p>
+    </div>
+    <div class="palette-grid">
+      <div class="swatch">
+        <div class="swatch-color" style="background:#080808;"></div>
+        <div class="swatch-name">Black Deep</div>
+        <div class="swatch-hex">#080808</div>
+        <div class="swatch-role">Fondo principal</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#181818;"></div>
+        <div class="swatch-name">Black Card</div>
+        <div class="swatch-hex">#181818</div>
+        <div class="swatch-role">Tarjetas y paneles</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color" style="background:#2a2a2a;"></div>
+        <div class="swatch-name">Border</div>
+        <div class="swatch-hex">#2A2A2A</div>
+        <div class="swatch-role">Bordes y separadores</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color has-glow" style="background: linear-gradient(135deg,#E2C36A,#C9A84C); color: #C9A84C;"></div>
+        <div class="swatch-name">Gold</div>
+        <div class="swatch-hex">#C9A84C</div>
+        <div class="swatch-role">Acento principal</div>
+      </div>
+      <div class="swatch">
+        <div class="swatch-color has-glow" style="background: linear-gradient(135deg,#D4956A,#B87050); color:#D4956A;"></div>
+        <div class="swatch-name">Amber</div>
+        <div class="swatch-hex">#D4956A</div>
+        <div class="swatch-role">Calidez íntima · exclusivo KAIROS</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 32px; padding: 20px 24px; border: 1px solid #2a2a2a; background: #111;">
+      <span class="label" style="display: block; margin-bottom: 12px;">Herencia OLYMP-IA</span>
+      <p style="font-family: 'EB Garamond', serif; font-style: italic; font-size: 15px; color: #7a7060; line-height: 1.8;">
+        OLYMP-IA usa <span style="color: #C9A84C;">#D4AF37</span> + cyan neon <span style="color: #00F0FF;">#00F0FF</span> para su energía táctica.
+        KAIROS toma el oro, lo suaviza a <span style="color: #C9A84C;">#C9A84C</span>, y reemplaza el cyan por ámbar <span style="color: #D4956A;">#D4956A</span>.
+        Mismo universo, distinto estado de ánimo — poder vs. intimidad.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin: 0;"></div>
+
+<!-- ══════════════════════════════════════════════════════════ TYPOGRAPHY -->
+<div class="section">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="label">Sistema Tipográfico</span>
+      <h2 class="section-title">Las Tres Voces</h2>
+      <p class="section-desc">Las mismas fuentes de OLYMP-IA — Cinzel, JetBrains Mono — más EB Garamond para el cuerpo del diario. Lo clásico enuncia. Lo monospace precisa. Lo serif narra.</p>
+    </div>
+    <div class="type-specimens">
+      <div class="type-specimen">
+        <div class="type-meta">
+          <span class="label">Display</span>
+          <div class="type-meta-name">Cinzel Decorative</div>
+          <div class="type-meta-use">Wordmark, títulos de pantalla</div>
+        </div>
+        <div class="type-sample-h1">KAIROS</div>
+      </div>
+      <div class="type-specimen">
+        <div class="type-meta">
+          <span class="label">Heading</span>
+          <div class="type-meta-name">Cinzel</div>
+          <div class="type-meta-use">Secciones, nombres de períodos, UI principal</div>
+        </div>
+        <div>
+          <div class="type-sample-h2">El momento que importa</div>
+          <div class="type-sample-h3" style="margin-top:12px;">Período · Universidad · 2008—2012</div>
+        </div>
+      </div>
+      <div class="type-specimen">
+        <div class="type-meta">
+          <span class="label">Body</span>
+          <div class="type-meta-name">EB Garamond</div>
+          <div class="type-meta-use">Entradas del diario, texto largo, cuerpo</div>
+        </div>
+        <div class="type-sample-body">
+          Hoy entendí algo que no sabía cómo nombrar. No era tristeza exactamente — era más como el peso de <em>entender que algo terminó</em> antes de que terminara. Escribo esto a las 2am y no sé si mañana lo voy a reconocer como mío.
+        </div>
+      </div>
+      <div class="type-specimen">
+        <div class="type-meta">
+          <span class="label">Technical</span>
+          <div class="type-meta-name">JetBrains Mono</div>
+          <div class="type-meta-use">Metadatos, etiquetas, fechas, UI técnica</div>
+        </div>
+        <div class="type-sample-mono">
+          2024 · MAR · 14 · 02:17<br>
+          PERÍODO — VIDA EN BARCELONA<br>
+          ETIQUETAS — REFLEXIÓN · NOCHE · CAMBIO<br>
+          ESTADO — NO INCLUIR EN LIBRO
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin: 0;"></div>
+
+<!-- ══════════════════════════════════════════════════════════ LOGO SYSTEM -->
+<div class="section">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="label">Sistema de Logo</span>
+      <h2 class="section-title">La Marca KAIROS</h2>
+      <p class="section-desc">El símbolo es una K estilizada inscrita en un círculo de tiempo — referencia al reloj, al instante, al momento que se captura. Mismo lenguaje simbólico que la Omega de OLYMP-IA.</p>
+    </div>
+    <div class="logo-grid">
+      <div class="logo-variant dark-bg" data-label="Principal · Fondo Oscuro">
+        <svg class="logo-mark-lg" viewBox="0 0 90 90" fill="none">
+          <circle cx="45" cy="45" r="42" stroke="#C9A84C" stroke-width="1" opacity="0.5"/>
+          <circle cx="45" cy="45" r="32" stroke="#C9A84C" stroke-width="0.5" opacity="0.3"/>
+          <path d="M30 22 L45 45 L30 68" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M45 45 L62 28" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M45 45 L62 62" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="45" cy="45" r="3" fill="#C9A84C"/>
+          <line x1="45" y1="3" x2="45" y2="10" stroke="#C9A84C" stroke-width="1" opacity="0.4"/>
+          <line x1="3" y1="45" x2="10" y2="45" stroke="#C9A84C" stroke-width="1" opacity="0.4"/>
+          <line x1="80" y1="45" x2="87" y2="45" stroke="#C9A84C" stroke-width="1" opacity="0.4"/>
+          <line x1="45" y1="80" x2="45" y2="87" stroke="#C9A84C" stroke-width="1" opacity="0.4"/>
+        </svg>
+        <div class="logo-wordmark-lg">KAIROS</div>
+        <div class="logo-sub">El momento que importa</div>
+      </div>
+
+      <div class="logo-variant panel-bg" data-label="Panel · Uso en App">
+        <svg class="logo-mark-sm" viewBox="0 0 90 90" fill="none">
+          <circle cx="45" cy="45" r="42" stroke="#C9A84C" stroke-width="1.5" opacity="0.4"/>
+          <path d="M30 22 L45 45 L30 68" stroke="#C9A84C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M45 45 L62 28" stroke="#C9A84C" stroke-width="2" stroke-linecap="round"/>
+          <path d="M45 45 L62 62" stroke="#C9A84C" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="45" cy="45" r="3.5" fill="#C9A84C"/>
+        </svg>
+        <div class="logo-wordmark-lg" style="font-size: 22px; letter-spacing: 8px;">KAIROS</div>
+        <div class="logo-sub" style="font-size: 8px;">Diario de Vida · Zero Knowledge</div>
+      </div>
+
+      <div class="logo-variant light-bg" data-label="Inversión · Fondo Claro">
+        <svg class="logo-mark-lg" viewBox="0 0 90 90" fill="none">
+          <circle cx="45" cy="45" r="42" stroke="#0B0B0B" stroke-width="1" opacity="0.4"/>
+          <circle cx="45" cy="45" r="32" stroke="#0B0B0B" stroke-width="0.5" opacity="0.2"/>
+          <path d="M30 22 L45 45 L30 68" stroke="#0B0B0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+          <path d="M45 45 L62 28" stroke="#0B0B0B" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+          <path d="M45 45 L62 62" stroke="#0B0B0B" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+          <circle cx="45" cy="45" r="3" fill="#0B0B0B" opacity="0.8"/>
+        </svg>
+        <div class="logo-wordmark-dark">KAIROS</div>
+        <div class="logo-sub-dark">El momento que importa</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin: 0;"></div>
+
+<!-- ══════════════════════════════════════════════════════════ COMPONENTS -->
+<div class="section">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="label">Componentes UI</span>
+      <h2 class="section-title">Sistema de Interfaz</h2>
+    </div>
+    <div class="components-grid">
+
+      <!-- Buttons -->
+      <div>
+        <div class="comp-group-title">Botones</div>
+        <div class="btn-row">
+          <button class="btn-kairos primary">Comenzar</button>
+          <button class="btn-kairos">Nueva Entrada</button>
+          <button class="btn-kairos ghost">Cancelar</button>
+          <button class="btn-kairos sm">Etiqueta</button>
+          <button class="btn-kairos icon-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inputs -->
+      <div>
+        <div class="comp-group-title">Campos de Entrada</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+          <div>
+            <label class="input-label">Para quién</label>
+            <div class="input-wrap">
+              <input class="input-kairos" type="text" placeholder="Nombre del destinatario">
+              <div class="input-underline"></div>
+            </div>
+          </div>
+          <div>
+            <label class="input-label">Entregar cuando</label>
+            <div class="input-wrap">
+              <input class="input-kairos" type="text" placeholder="Fecha o condición">
+              <div class="input-underline"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div>
+        <div class="comp-group-title">Tarjetas de Entrada</div>
+        <div class="cards-row">
+          <div class="card-kairos">
+            <div class="card-date">14 mar 2024 · 02:17</div>
+            <div class="card-title">Sin título</div>
+            <div class="card-body">"No era tristeza exactamente — era más como el peso de entender que algo terminó antes de que terminara..."</div>
+            <div><span class="card-tag gold-tag">Reflexión</span> <span class="card-tag">Noche</span></div>
+          </div>
+          <div class="card-kairos">
+            <div class="card-date">02 ene 2024 · 11:40</div>
+            <div class="card-title">El primer día del año</div>
+            <div class="card-body">"Hay una diferencia entre propósito y resolución. Uno viene de adentro, el otro de la culpa..."</div>
+            <div><span class="card-tag">Año Nuevo</span> <span class="card-tag">Claridad</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin: 0;"></div>
+
+<!-- ══════════════════════════════════════════════════════════ DIARY SCREEN -->
+<div class="section">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="label">Mockup de Pantalla</span>
+      <h2 class="section-title">El Diario en Acción</h2>
+    </div>
+    <div class="screen-mockup">
+      <div class="screen-topbar">
+        <div class="screen-topbar-left">
+          <div class="screen-topbar-logo">KAIROS</div>
+          <div class="screen-topbar-sep"></div>
+          <div class="screen-topbar-title">Mi Diario</div>
+        </div>
+        <div class="screen-topbar-right">
+          <div class="screen-dot"></div>
+          <div class="screen-status">Cifrado · Sincronizado</div>
+        </div>
+      </div>
+      <div class="screen-body">
+        <div class="screen-sidebar">
+          <div style="padding: 0 20px 16px; border-bottom: 1px solid #2a2a2a; margin-bottom: 8px;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #7a7060; letter-spacing: 2px; text-transform: uppercase;">Períodos · IA</div>
+          </div>
+          <div class="sidebar-period">
+            <div class="period-label">Infancia</div>
+            <div class="period-count">12 entradas</div>
+          </div>
+          <div class="sidebar-period">
+            <div class="period-label">Universidad</div>
+            <div class="period-count">47 entradas</div>
+          </div>
+          <div class="sidebar-period active">
+            <div class="period-label">Barcelona</div>
+            <div class="period-count">83 entradas</div>
+          </div>
+          <div class="sidebar-period">
+            <div class="period-label">El Regreso</div>
+            <div class="period-count">34 entradas</div>
+          </div>
+          <div class="sidebar-period">
+            <div class="period-label">Ahora</div>
+            <div class="period-count">21 entradas</div>
+          </div>
+        </div>
+        <div class="screen-main">
+          <div class="entry-header">
+            <div class="entry-date-big">Martes · 14 Marzo 2024 · 02:17</div>
+            <div class="entry-period-badge">Barcelona · 2021—2024</div>
+          </div>
+          <div class="entry-text">
+            Hoy entendí algo que no sabía cómo nombrar. No era tristeza exactamente — era más como el peso de <em>entender que algo terminó</em> antes de que terminara. Escribo esto a las 2am y no sé si mañana lo voy a reconocer como mío.<br><br>
+            La ciudad sigue igual afuera. Yo no.
+          </div>
+          <div class="entry-tags">
+            <div class="entry-tag gold-tag">Reflexión</div>
+            <div class="entry-tag">Noche</div>
+            <div class="entry-tag">Barcelona</div>
+            <div class="entry-tag">Cambio</div>
+          </div>
+          <div class="write-area">
+            <textarea class="write-area-input" placeholder="Escribe lo que sea. Este espacio es completamente tuyo." rows="3"></textarea>
+            <div class="write-area-bottom">
+              <div class="write-area-tools">
+                <button class="tool-btn">Audio</button>
+                <button class="tool-btn">Foto</button>
+                <button class="tool-btn">Video</button>
+                <button class="tool-btn">Ubicación</button>
+              </div>
+              <button class="btn-kairos sm primary">Guardar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin: 0;"></div>
+
+<!-- ══════════════════════════════════════════════════════════ MESSAGES FUTURE -->
+<div class="section">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="label">Mensajes al Futuro</span>
+      <h2 class="section-title">Cartas Selladas</h2>
+    </div>
+    <div style="max-width: 520px;">
+      <div class="msg-future">
+        <div class="msg-future-header">
+          <div class="msg-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+          <div>
+            <div class="msg-future-title">Mensajes Sellados</div>
+            <div class="msg-future-sub">3 cartas · 1 en borrador</div>
+          </div>
+        </div>
+        <div class="msg-recipients">
+          <div class="msg-recipient sealed">
+            <div class="recipient-avatar">A</div>
+            <div class="recipient-info">
+              <div class="recipient-name">Para Andrés</div>
+              <div class="recipient-trigger">Cuando cumplas 18 años</div>
+            </div>
+            <div class="recipient-status status-sealed">Sellada</div>
+          </div>
+          <div class="msg-recipient sealed">
+            <div class="recipient-avatar">M</div>
+            <div class="recipient-info">
+              <div class="recipient-name">Para Mamá</div>
+              <div class="recipient-trigger">Después de mi partida</div>
+            </div>
+            <div class="recipient-status status-sealed">Sellada</div>
+          </div>
+          <div class="msg-recipient">
+            <div class="recipient-avatar">—</div>
+            <div class="recipient-info">
+              <div class="recipient-name">Para quien lea el libro</div>
+              <div class="recipient-trigger">Sin disparador definido aún</div>
+            </div>
+            <div class="recipient-status status-draft">Borrador</div>
+          </div>
+        </div>
+        <button class="btn-kairos" style="width: 100%;">+ Nueva Carta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider" style="margin: 0;"></div>
+
+<!-- ══════════════════════════════════════════════════════════ RELATIONSHIP -->
+<div class="section">
+  <div class="section-wrap">
+    <div class="section-header">
+      <span class="label">Familia de Productos</span>
+      <h2 class="section-title">KAIROS dentro del Universo OLYMP-IA</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+      <div style="padding: 32px; border: 1px solid #2a2a2a; background: #111; position: relative;">
+        <div style="position: absolute; top: 16px; right: 16px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #7a7060; letter-spacing: 2px; text-transform: uppercase;">Existente</div>
+        <div style="font-family: 'Cinzel Decorative', serif; font-size: 22px; letter-spacing: 6px; background: linear-gradient(135deg, #E2C36A, #C9A84C, #8B6914); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px;">OLYMP-IA</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #7a7060; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px;">IDE · Agentes de IA · Desarrollo</div>
+        <div style="font-family: 'EB Garamond', serif; font-style: italic; font-size: 14px; color: #7a7060; line-height: 1.8;">El Olimpo digital. Donde los agentes construyen el futuro. Energía táctica, precisión técnica.</div>
+        <div style="margin-top: 20px; display: flex; gap: 8px;">
+          <div style="width: 20px; height: 4px; background: #D4AF37;"></div>
+          <div style="width: 20px; height: 4px; background: #00F0FF;"></div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 8px; color: #7a7060; letter-spacing: 1px; text-transform: uppercase; margin-left: 4px;">Gold + Cyan</div>
+        </div>
+      </div>
+      <div style="padding: 32px; border: 1px solid rgba(201,168,76,0.2); background: rgba(201,168,76,0.03); position: relative;">
+        <div style="position: absolute; top: 16px; right: 16px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #C9A84C; letter-spacing: 2px; text-transform: uppercase; opacity: 0.6;">Nuevo</div>
+        <div style="font-family: 'Cinzel Decorative', serif; font-size: 22px; letter-spacing: 6px; background: linear-gradient(135deg, #E2C36A, #C9A84C, #8B6914); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px;">KAIROS</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #C9A84C; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; opacity: 0.6;">Diario · Legado · Zero Knowledge</div>
+        <div style="font-family: 'EB Garamond', serif; font-style: italic; font-size: 14px; color: #7a7060; line-height: 1.8;">El momento que importa. Donde las personas preservan quiénes son. Contemplativo, íntimo, permanente.</div>
+        <div style="margin-top: 20px; display: flex; gap: 8px; align-items: center;">
+          <div style="width: 20px; height: 4px; background: #C9A84C;"></div>
+          <div style="width: 20px; height: 4px; background: #D4956A;"></div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 8px; color: #7a7060; letter-spacing: 1px; text-transform: uppercase; margin-left: 4px;">Gold + Amber</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: 16px; padding: 20px 24px; border: 1px solid #2a2a2a; background: #111; text-align: center;">
+      <div style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 3px; color: #7a7060; text-transform: uppercase; margin-bottom: 6px;">Gramática Compartida</div>
+      <div style="font-family: 'EB Garamond', serif; font-style: italic; font-size: 14px; color: #7a7060;">Fondo negro · Oro como acento · Cinzel como voz · JetBrains Mono como precisión · Grecia como origen</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ FOOTER -->
+<div class="hr-gold"></div>
+<div class="footer-note">
+  <div class="footer-wordmark">KAIROS</div>
+  <div class="footer-sub">Sistema de Identidad Visual · Versión 1.0 · OLYMP-IA Universe</div>
+</div>
+
+</body>
+</html>

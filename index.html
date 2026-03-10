@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAIROS — El momento que importa</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=JetBrains+Mono:wght@300;400;500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --black: #080808;
+      --black-panel: #111111;
+      --black-card: #181818;
+      --border: #2a2a2a;
+      --border-light: #3a3a3a;
+      --text: #E8E0D0;
+      --text-muted: #7a7060;
+      --gold: #C9A84C;
+      --gold-bright: #E2C36A;
+      --gold-dim: #8B6914;
+      --gold-glow: rgba(201, 168, 76, 0.15);
+      --gold-glow2: rgba(201, 168, 76, 0.08);
+      --amber: #D4956A;
+      --amber-dim: rgba(212, 149, 106, 0.1);
+      --white: #FFFFFF;
+      --radius: 2px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body,
+    html {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: inherit;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'EB Garamond', serif;
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+      /* For custom dot cursor */
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    #cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease-out;
+    }
+
+    /* ── UTILITIES ── */
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    .cinzel-dec {
+      font-family: 'Cinzel Decorative', serif;
+    }
+
+    .garamond {
+      font-family: 'EB Garamond', serif;
+    }
+
+    .gold {
+      color: var(--gold);
+    }
+
+    .amber {
+      color: var(--amber);
+    }
+
+    .text-gradient {
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 50%, var(--gold-dim) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .section-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    /* Animations for Intersection Observer */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 16px;
+      background: rgba(5, 5, 5, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+      transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+      transform: translateY(-100%);
+      /* Hidden initially */
+    }
+
+    .navbar.visible {
+      transform: translateY(0);
+    }
+
+    .nav-logo-mark {
+      width: 32px;
+      height: 32px;
+    }
+
+    .nav-logo-mark svg {
+      filter: drop-shadow(0 0 10px rgba(201, 168, 76, 0.35));
+    }
+
+    .nav-wordmark {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--black);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 60%, rgba(201, 168, 76, 0.04) 0%, transparent 70%),
+        radial-gradient(ellipse 30% 30% at 50% 50%, rgba(201, 168, 76, 0.06) 0%, transparent 60%);
+      will-change: transform;
+    }
+
+    .hero-lines {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0.3;
+    }
+
+    .hero-lines::before,
+    .hero-lines::after,
+    .hero-ring-3 {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      animation: breathe 6s ease-in-out infinite;
+    }
+
+    .hero-lines::before {
+      width: 340px;
+      height: 340px;
+      animation-delay: 0s;
+    }
+
+    .hero-lines::after {
+      width: 520px;
+      height: 520px;
+      animation-delay: 1.5s;
+      opacity: 0.4;
+    }
+
+    .hero-ring-3 {
+      width: 700px;
+      height: 700px;
+      border: 1px solid rgba(201, 168, 76, 0.08);
+      animation-delay: 3s;
+    }
+
+    @keyframes breathe {
+
+      0%,
+      100% {
+        opacity: 0.15;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: translate(-50%, -50%) scale(1.02);
+      }
+    }
+
+    .kairos-symbol {
+      position: relative;
+      z-index: 2;
+      width: 90px;
+      height: 90px;
+      margin-bottom: 32px;
+    }
+
+    .kairos-symbol svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 20px rgba(201, 168, 76, 0.4));
+      animation: symbolGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes symbolGlow {
+
+      0%,
+      100% {
+        filter: drop-shadow(0 0 15px rgba(201, 168, 76, 0.3));
+      }
+
+      50% {
+        filter: drop-shadow(0 0 30px rgba(201, 168, 76, 0.6));
+      }
+    }
+
+    .hero-wordmark {
+      position: relative;
+      z-index: 2;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 64px;
+      font-weight: 700;
+      letter-spacing: 18px;
+      text-indent: 18px;
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 40%, var(--gold-dim) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .hero-tagline {
+      position: relative;
+      z-index: 2;
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      font-size: 19px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      margin-bottom: 56px;
+      text-align: center;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollPulse {
+
+      0%,
+      100% {
+        opacity: 0.3;
+        transform: scaleY(1);
+      }
+
+      50% {
+        opacity: 0.8;
+        transform: scaleY(1.1);
+      }
+    }
+
+    /* Buttons */
+    .btn-kairos {
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      padding: 12px 28px;
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: none;
+      /* Inherit none */
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-kairos::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold-glow);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .btn-kairos:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 20px rgba(201, 168, 76, 0.12), inset 0 0 20px rgba(201, 168, 76, 0.04);
+    }
+
+    .btn-kairos:hover::after {
+      opacity: 1;
+    }
+
+    .btn-kairos.primary {
+      background: linear-gradient(135deg, rgba(201, 168, 76, 0.15), rgba(201, 168, 76, 0.25));
+      border-color: rgba(201, 168, 76, 0.5);
+      color: var(--gold);
+      box-shadow: 0 0 24px rgba(201, 168, 76, 0.12), inset 0 0 24px rgba(201, 168, 76, 0.06);
+      z-index: 2;
+    }
+
+    .btn-kairos.primary:hover {
+      background: linear-gradient(135deg, rgba(201, 168, 76, 0.22), rgba(201, 168, 76, 0.35));
+      border-color: var(--gold);
+      box-shadow: 0 0 32px rgba(201, 168, 76, 0.25), inset 0 0 24px rgba(201, 168, 76, 0.1);
+    }
+
+    /* ── SECTIONS BASE ── */
+    .section {
+      padding: 120px 0;
+    }
+
+    /* ── 2. EL PROBLEMA ── */
+    .s-problema .narrative {
+      max-width: 700px;
+      margin: 0 auto;
+      font-size: 24px;
+      line-height: 1.8;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .s-problema .narrative em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    /* ── 3. QUÉ ES KAIROS ── */
+    .s-whatis .statement {
+      font-family: 'Cinzel', serif;
+      font-size: 32px;
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto 64px;
+      line-height: 1.4;
+    }
+
+    .cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .col-pillar {
+      padding: 32px 24px;
+      border: 1px solid var(--border);
+      background: var(--black-card);
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .col-pillar::before {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gold);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.4s ease;
+    }
+
+    .col-pillar:hover {
+      border-color: var(--border-light);
+      transform: translateY(-4px);
+    }
+
+    .col-pillar:hover::before {
+      transform: scaleY(1);
+    }
+
+    .pillar-icon {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 24px;
+      color: var(--gold);
+    }
+
+    .pillar-title {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .pillar-desc {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 15px;
+    }
+
+    /* ── 4. LAS TRES CAPAS ── */
+    .layer {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .layer:last-child {
+      border-bottom: none;
+    }
+
+    .layer-content h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+
+    .layer-content p {
+      color: var(--text-muted);
+      font-size: 18px;
+    }
+
+    .p-layer-1 h3 {
+      color: var(--gold);
+    }
+
+    .p-layer-2 h3 {
+      color: var(--amber);
+    }
+
+    .p-layer-3 h3 {
+      color: var(--text);
+    }
+
+    /* Deep accent */
+
+    .layer-visual {
+      height: 300px;
+      border: 1px solid var(--border);
+      background: var(--black-card);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .abstract-shape {
+      position: absolute;
+      border: 1px solid;
+      border-radius: 50%;
+    }
+
+    /* Capa 1 Shapes */
+    .p-layer-1 .abstract-shape {
+      border-color: rgba(201, 168, 76, 0.3);
+    }
+
+    .p-layer-1 .s1 {
+      width: 100px;
+      height: 100px;
+    }
+
+    .p-layer-1 .s2 {
+      width: 180px;
+      height: 180px;
+      border-style: dashed;
+    }
+
+    /* Capa 2 Shapes */
+    .p-layer-2 .abstract-shape {
+      border-color: rgba(212, 149, 106, 0.3);
+      border-radius: 0;
+      transform: rotate(45deg);
+    }
+
+    .p-layer-2 .s1 {
+      width: 100px;
+      height: 100px;
+    }
+
+    .p-layer-2 .s2 {
+      width: 140px;
+      height: 140px;
+    }
+
+    /* Capa 3 Shapes */
+    .p-layer-3 .abstract-shape {
+      border-color: rgba(232, 224, 208, 0.1);
+      border-radius: 4px;
+    }
+
+    .p-layer-3 .s1 {
+      width: 250px;
+      height: 1px;
+      background: rgba(232, 224, 208, 0.1);
+      border: none;
+    }
+
+    .p-layer-3 .s2 {
+      width: 1px;
+      height: 250px;
+      background: rgba(232, 224, 208, 0.1);
+      border: none;
+    }
+
+
+    /* ── 5. MOCKUP DIARIO ── */
+    .s-mockup {
+      padding: 160px 0;
+      position: relative;
+    }
+
+    .s-mockup::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 60%;
+      background: radial-gradient(ellipse at center, rgba(201, 168, 76, 0.05) 0%, transparent 60%);
+      z-index: 0;
+    }
+
+    .screen-mockup {
+      background: var(--black-panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      /* Changed to max 4px per prompt */
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(201, 168, 76, 0.05);
+      position: relative;
+      z-index: 2;
+    }
+
+    .screen-topbar {
+      background: var(--black);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .screen-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .screen-topbar-logo {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 13px;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .screen-topbar-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border-light);
+    }
+
+    .screen-topbar-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .screen-topbar-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .screen-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      opacity: 0.4;
+      animation: dotPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+
+      0%,
+      100% {
+        opacity: 0.2;
+      }
+
+      50% {
+        opacity: 0.7;
+      }
+    }
+
+    .screen-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      opacity: 0.5;
+    }
+
+    .screen-body {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+    }
+
+    .screen-sidebar {
+      background: var(--black);
+      border-right: 1px solid var(--border);
+      padding: 24px 0;
+    }
+
+    .sidebar-period {
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .sidebar-period.active {
+      background: var(--gold-glow2);
+    }
+
+    .sidebar-period.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--gold);
+    }
+
+    .period-label {
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .sidebar-period.active .period-label {
+      color: var(--gold);
+    }
+
+    .period-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text-muted);
+      opacity: 0.5;
+      letter-spacing: 1px;
+    }
+
+    .screen-main {
+      padding: 32px;
+      background: var(--black-panel);
+    }
+
+    .entry-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .entry-date-big {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      opacity: 0.6;
+      text-transform: uppercase;
+    }
+
+    .entry-period-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      border: 1px solid var(--border-light);
+      padding: 3px 10px;
+      opacity: 0.6;
+    }
+
+    .entry-text {
+      font-family: 'EB Garamond', serif;
+      font-size: 17px;
+      line-height: 2;
+      color: var(--text);
+      margin-bottom: 32px;
+      font-style: italic;
+    }
+
+    .entry-text em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .entry-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .entry-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      opacity: 0.6;
+    }
+
+    .entry-tag.gold-tag {
+      border-color: rgba(201, 168, 76, 0.3);
+      color: var(--gold);
+    }
+
+
+    /* ── 6. LOS MENSAJES AL FUTURO ── */
+    .s-future {
+      background: var(--black-panel);
+    }
+
+    .layout-future {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .quote-large {
+      font-family: 'EB Garamond', serif;
+      font-size: 28px;
+      font-style: italic;
+      color: var(--text);
+      line-height: 1.5;
+      padding-left: 24px;
+      border-left: 1px solid var(--gold);
+    }
+
+    .msg-future {
+      background: var(--black-card);
+      border: 1px solid var(--border);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .msg-future::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(201, 168, 76, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .msg-future-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .msg-icon {
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+    }
+
+    .msg-future-title {
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .msg-future-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--gold);
+      opacity: 0.5;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .msg-recipients {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-recipient {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      background: var(--black);
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .msg-recipient:hover {
+      border-color: var(--gold-dim);
+    }
+
+    .msg-recipient.sealed {
+      border-color: rgba(201, 168, 76, 0.25);
+      background: rgba(201, 168, 76, 0.03);
+    }
+
+    .recipient-avatar {
+      width: 32px;
+      height: 32px;
+      background: var(--black-card);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .msg-recipient.sealed .recipient-avatar {
+      border-color: rgba(201, 168, 76, 0.4);
+      color: var(--gold);
+    }
+
+    .recipient-info {
+      flex: 1;
+    }
+
+    .recipient-name {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .recipient-trigger {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text-muted);
+      opacity: 0.5;
+      letter-spacing: 1px;
+    }
+
+    .msg-recipient.sealed .recipient-trigger {
+      color: var(--gold);
+      opacity: 0.5;
+    }
+
+    .recipient-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .status-sealed {
+      color: var(--gold);
+      opacity: 0.6;
+    }
+
+    .status-draft {
+      color: var(--text-muted);
+      opacity: 0.4;
+    }
+
+
+    /* ── 7. SEGURIDAD ZERO KNOWLEDGE ── */
+    .s-security {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+      background-color: var(--black);
+    }
+
+    .sec-big-text {
+      font-family: 'Cinzel', serif;
+      font-size: 32px;
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 64px;
+    }
+
+    .sec-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .sec-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .sec-row:last-child {
+      border-bottom: none;
+    }
+
+    .sec-key {
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      color: var(--gold);
+      letter-spacing: 2px;
+    }
+
+    .sec-val {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 16px;
+    }
+
+
+    /* ── 8. EL LEGADO FINAL ── */
+    .legacy-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .card-legacy {
+      background: var(--black-card);
+      border: 1px solid var(--border);
+      padding: 32px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .card-legacy::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .card-legacy:hover {
+      border-color: var(--border-light);
+      transform: translateY(-3px);
+    }
+
+    .card-legacy:hover::before {
+      transform: scaleX(1);
+    }
+
+    .cl-title {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .cl-desc {
+      font-style: italic;
+      color: var(--text-muted);
+      margin-bottom: 0;
+    }
+
+
+
+    /* ── 10. CIERRE / CTA ── */
+    .s-cta {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .cta-q {
+      font-family: 'EB Garamond', serif;
+      font-size: 32px;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+
+    .cta-wordmark {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 48px;
+      letter-spacing: 14px;
+      text-indent: 14px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-dim));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 64px;
+    }
+
+    .cta-footer {
+      position: absolute;
+      bottom: 40px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--text-muted);
+      opacity: 0.4;
+      text-transform: uppercase;
+    }
+
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .section-wrap {
+        padding: 0 24px;
+      }
+
+      .hero-wordmark {
+        font-size: 40px;
+        letter-spacing: 8px;
+        text-indent: 8px;
+      }
+
+      .hero-tagline {
+        font-size: 16px;
+      }
+
+      .hero-lines::before {
+        width: 260px;
+        height: 260px;
+      }
+
+      .hero-lines::after {
+        width: 380px;
+        height: 380px;
+      }
+
+      .hero-ring-3 {
+        width: 500px;
+        height: 500px;
+      }
+
+      .cols-3,
+      .layer,
+      .layout-future,
+      .legacy-cards {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .sec-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 16px 0;
+      }
+
+      .screen-body {
+        grid-template-columns: 1fr;
+      }
+
+      .screen-sidebar {
+        display: none;
+      }
+
+      .quote-large {
+        border-left: none;
+        border-top: 1px solid var(--gold);
+        padding-left: 0;
+        padding-top: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="cursor-dot"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="45" cy="45" r="42" stroke="#C9A84C" stroke-width="1.5" opacity="0.4" />
+        <path d="M30 22 L45 45 L30 68" stroke="#C9A84C" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round" />
+        <path d="M45 45 L62 28" stroke="#C9A84C" stroke-width="2" stroke-linecap="round" />
+        <path d="M45 45 L62 62" stroke="#C9A84C" stroke-width="2" stroke-linecap="round" />
+        <circle cx="45" cy="45" r="3.5" fill="#C9A84C" />
+      </svg>
+    </div>
+    <div class="nav-wordmark">KAIROS</div>
+  </nav>
+
+  <!-- 1. HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-ring-3"></div>
+
+    <div class="kairos-symbol reveal" style="transition-delay: 0.1s">
+      <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="45" cy="45" r="42" stroke="#C9A84C" stroke-width="1" opacity="0.5" />
+        <circle cx="45" cy="45" r="32" stroke="#C9A84C" stroke-width="0.5" opacity="0.3" />
+        <path d="M30 22 L45 45 L30 68" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"
+          stroke-linejoin="round" opacity="0.9" />
+        <path d="M45 45 L62 28" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" opacity="0.9" />
+        <path d="M45 45 L62 62" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" opacity="0.9" />
+        <circle cx="45" cy="45" r="3" fill="#C9A84C" opacity="0.9" />
+        <line x1="45" y1="3" x2="45" y2="10" stroke="#C9A84C" stroke-width="1" opacity="0.4" />
+        <line x1="3" y1="45" x2="10" y2="45" stroke="#C9A84C" stroke-width="1" opacity="0.4" />
+        <line x1="80" y1="45" x2="87" y2="45" stroke="#C9A84C" stroke-width="1" opacity="0.4" />
+        <line x1="45" y1="80" x2="45" y2="87" stroke="#C9A84C" stroke-width="1" opacity="0.4" />
+      </svg>
+    </div>
+
+    <div class="hero-wordmark reveal" style="transition-delay: 0.3s">KAIROS</div>
+    <div class="hero-tagline reveal" style="transition-delay: 0.5s">El momento que importa. Preservado para siempre.
+    </div>
+
+    <div class="reveal" style="transition-delay: 0.7s">
+      <a href="#whatis" class="btn-kairos primary">Comenzar Recorrido</a>
+    </div>
+
+    <div class="scroll-hint reveal" style="transition-delay: 1s">
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- 2. EL PROBLEMA -->
+  <section class="section s-problema">
+    <div class="section-wrap">
+      <div class="narrative reveal">
+        ¿Alguna vez quisiste conocer la historia de alguien que ya no está?<br><br>
+        No los datos fríos, no las fotos posadas, no el resumen oficial. Hablamos de la textura de sus días, sus dudas
+        genuinas a las 3 de la mañana, la forma en que su mente cambiaba a lo largo de las décadas. Antes, los diarios
+        de vida guardaban esos fragmentos rotos y hermosos. Hoy dejamos un rastro ruidoso de interacciones performativas
+        en plataformas diseñadas para vendernos, perdiendo nuestra <em>verdadera esencia</em>.
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. QUÉ ES KAIROS -->
+  <section class="section s-whatis" id="whatis">
+    <div class="section-wrap">
+      <h2 class="statement reveal">No es una app. Es un espacio que te pertenece completamente, en vida y después de
+        ella.</h2>
+
+      <div class="cols-3">
+        <div class="col-pillar reveal" style="transition-delay: 0.1s">
+          <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <div class="pillar-title">Privacidad Real</div>
+          <div class="pillar-desc">Olvida la nube pública. KAIROS opera bajo un esquema Absolute Zero Knowledge. Solo tu
+            llave maestra (que nosotros nunca tenemos) desencripta tus pensamientos.</div>
+        </div>
+        <div class="col-pillar reveal" style="transition-delay: 0.3s">
+          <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path
+              d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+            </path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <div class="pillar-title">El Acumulador Pasivo</div>
+          <div class="pillar-desc">No hay rachas, ni notificaciones de culpa. Kairos espera pacientemente. Escribe
+            cuando la vida te abrume, en silencios de meses o ráfagas nocturnas.</div>
+        </div>
+        <div class="col-pillar reveal" style="transition-delay: 0.5s">
+          <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <div class="pillar-title">La Verdad Completa</div>
+          <div class="pillar-desc">La IA procesa orgánicamente tus períodos de vida. No para venderte nada, sino para
+            entenderte. Con el paso del tiempo, KAIROS aprende el tono y cadencia de tu ser.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. LAS TRES CAPAS -->
+  <section class="section">
+    <div class="section-wrap">
+
+      <div class="layer p-layer-1 reveal">
+        <div class="layer-visual">
+          <div class="abstract-shape s1" style="animation: breathe 4s infinite"></div>
+          <div class="abstract-shape s2" style="animation: breathe 6s infinite reverse"></div>
+        </div>
+        <div class="layer-content">
+          <div class="mono label" style="margin-bottom: 8px;">Capa Base</div>
+          <h3>El Diario Vivo</h3>
+          <p>Tu refugio principal. Un lienzo vacío sin ruido externo. Aquí depositas tus frustraciones, epifanías y
+            contradicciones de forma periódica o caótica. Totalmente encriptado.</p>
+        </div>
+      </div>
+
+      <div class="layer p-layer-2 reveal">
+        <div class="layer-content">
+          <div class="mono label" style="margin-bottom: 8px;">Capa Temporal</div>
+          <h3>Los Mensajes al Futuro</h3>
+          <p>La habilidad de enviar una carta y sellarla hasta una fecha u ocurrencia específica (tu muerte, el grado de
+            tu hijo). Mensajes inmutables que cruzan la barrera del tiempo con precisión matemática.</p>
+        </div>
+        <div class="layer-visual">
+          <div class="abstract-shape s1"></div>
+          <div class="abstract-shape s2" style="border-style: dotted"></div>
+        </div>
+      </div>
+
+      <div class="layer p-layer-3 reveal">
+        <div class="layer-visual">
+          <div class="abstract-shape s1"></div>
+          <div class="abstract-shape s2"></div>
+        </div>
+        <div class="layer-content">
+          <div class="mono label" style="margin-bottom: 8px;">Capa Trascendental</div>
+          <h3>El Legado Final</h3>
+          <p>Cuando ya no estés, KAIROS lee el volumen total de tu vida, asimila tu psique a través de LLMs de
+            entrenamiento local cerrado, y compila tu testamento espiritual. La narrativa final.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 5. MOCKUP DEL DIARIO -->
+  <section class="s-mockup">
+    <div class="section-wrap">
+      <div class="screen-mockup reveal">
+        <div class="screen-topbar">
+          <div class="screen-topbar-left">
+            <div class="screen-topbar-logo">KAIROS</div>
+            <div class="screen-topbar-sep"></div>
+            <div class="screen-topbar-title">Mi Diario</div>
+          </div>
+          <div class="screen-topbar-right">
+            <div class="screen-dot"></div>
+            <div class="screen-status">Cifrado · Sincronizado</div>
+          </div>
+        </div>
+        <div class="screen-body">
+          <div class="screen-sidebar">
+            <div style="padding: 0 20px 16px; border-bottom: 1px solid var(--border); margin-bottom: 8px;">
+              <div
+                style="font-family: 'JetBrains Mono'; font-size: 9px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase;">
+                Períodos · IA</div>
+            </div>
+            <div class="sidebar-period">
+              <div class="period-label">Infancia</div>
+              <div class="period-count">12 entradas</div>
+            </div>
+            <div class="sidebar-period">
+              <div class="period-label">Universidad</div>
+              <div class="period-count">47 entradas</div>
+            </div>
+            <div class="sidebar-period active">
+              <div class="period-label">Barcelona</div>
+              <div class="period-count">83 entradas</div>
+            </div>
+            <div class="sidebar-period">
+              <div class="period-label">El Regreso</div>
+              <div class="period-count">34 entradas</div>
+            </div>
+          </div>
+          <div class="screen-main">
+            <div class="entry-header">
+              <div class="entry-date-big">Martes · 14 Marzo 2024 · 02:17</div>
+              <div class="entry-period-badge">Barcelona · 2021—2024</div>
+            </div>
+            <div class="entry-text">
+              Hoy entendí algo que no sabía cómo nombrar. No era tristeza exactamente — era más como el peso de
+              <em>entender que algo terminó</em> antes de que terminara. Escribo esto a las 2am y no sé si mañana lo voy
+              a reconocer como mío.<br><br>
+              La ciudad sigue igual afuera. Yo no.
+            </div>
+            <div class="entry-tags">
+              <div class="entry-tag gold-tag">Reflexión</div>
+              <div class="entry-tag">Noche</div>
+              <div class="entry-tag">Cambio</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. MENSAJES AL FUTURO -->
+  <section class="section s-future">
+    <div class="section-wrap">
+      <div class="mono label" style="text-align:center; margin-bottom:16px;">Vínculos Temporales</div>
+      <h2 class="sec-big-text reveal">Cartas selladas para el momento exacto.</h2>
+
+      <div class="layout-future">
+        <div class="msg-future reveal">
+          <div class="msg-future-header">
+            <div class="msg-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="gold" stroke="currentColor"
+                stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </div>
+            <div>
+              <div class="msg-future-title">Bóveda de Envío Diferido</div>
+              <div class="msg-future-sub">3 cartas · 2 selladas firmemente</div>
+            </div>
+          </div>
+
+          <div class="msg-recipients">
+            <div class="msg-recipient sealed">
+              <div class="recipient-avatar">M</div>
+              <div class="recipient-info">
+                <div class="recipient-name">Mateo (Hijo)</div>
+                <div class="recipient-trigger">Condición: Cumplir 18 años</div>
+              </div>
+              <div class="recipient-status status-sealed">Sellada</div>
+            </div>
+
+            <div class="msg-recipient sealed">
+              <div class="recipient-avatar">L</div>
+              <div class="recipient-info">
+                <div class="recipient-name">Laura (Esposa)</div>
+                <div class="recipient-trigger">Condición: Deceso confirmado</div>
+              </div>
+              <div class="recipient-status status-sealed">Sellada</div>
+            </div>
+
+            <div class="msg-recipient">
+              <div class="recipient-avatar" style="border-style:dashed">Y</div>
+              <div class="recipient-info">
+                <div class="recipient-name">Yo del Futuro</div>
+                <div class="recipient-trigger">Programado: 01 Ene 2030</div>
+              </div>
+              <div class="recipient-status status-draft">Borrador</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quote-large reveal" style="transition-delay: 0.2s">
+          "Un hijo recibe una carta de su padre muerto, escrita hace veinte años, para <em>este momento exacto.</em>"
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SEGURIDAD ZERO KNOWLEDGE -->
+  <section class="section s-security">
+    <div class="section-wrap">
+      <div class="mono label" style="text-align:center; margin-bottom:16px;">Infraestructura</div>
+      <h2 class="sec-big-text reveal">Nosotros guardamos una caja que no podemos abrir. La única llave es tuya.</h2>
+
+      <div class="sec-rows">
+        <div class="sec-row reveal" style="transition-delay: 0.1s">
+          <div class="sec-key">Cifrado Local</div>
+          <div class="sec-val">Todo se encripta AES-256 en tu dispositivo antes de viajar a bordo de los servidores.
+          </div>
+        </div>
+        <div class="sec-row reveal" style="transition-delay: 0.2s">
+          <div class="sec-key">Sin Contraseñas Perdidas</div>
+          <div class="sec-val">Si pierdes tu Master Key, pierdes tu historia. No hay forma técnica de recuperarlo. Ese
+            es el precio de la verdadera privacidad.</div>
+        </div>
+        <div class="sec-row reveal" style="transition-delay: 0.3s">
+          <div class="sec-key">Delegación Notarial</div>
+          <div class="sec-val">Sistema de llaves compartidas (Shamir's Secret Sharing) para tus herederos digitales sin
+            comprometer la bóveda central.</div>
+        </div>
+        <div class="sec-row reveal" style="transition-delay: 0.4s">
+          <div class="sec-key">Lógica Abierta</div>
+          <div class="sec-val">Alimentado por contratos de cero conocimiento. Nuestro código criptográfico está abierto
+            a auditorías perpetuas.</div>
+        </div>
+        <div class="sec-row reveal" style="transition-delay: 0.5s">
+          <div class="sec-key">Sincronización Silenciosa</div>
+          <div class="sec-val">Funciona offline perfectamente. Los bloques encriptados se sincronizan como espectros
+            cuando recuperas la conexión.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. EL LEGADO FINAL -->
+  <section class="section">
+    <div class="section-wrap">
+      <div class="section-header" style="text-align: center;">
+        <span class="label">El Horizonte</span>
+        <h2 class="section-title">La Compilación Final</h2>
+        <p class="section-desc" style="margin: 12px auto 0;">Una vez verificada la condición de deceso, KAIROS despierta
+          por última vez, desencripta el gran volumen en entornos seguros efímeros y genera 4 artefactos para tus seres
+          queridos.</p>
+      </div>
+
+      <div class="legacy-cards">
+        <div class="card-legacy reveal" style="transition-delay: 0.1s">
+          <h3 class="cl-title">El Libro Literario</h3>
+          <p class="cl-desc">Una biografía hilada automáticamente que omite repeticiones, conecta temas recurrentes e
+            imprime una obra curada lista para un formato físico.</p>
+        </div>
+        <div class="card-legacy reveal" style="transition-delay: 0.25s">
+          <h3 class="cl-title">La Voz Sintetizada</h3>
+          <p class="cl-desc">La IA puede haber entrenado un modelo vocal tuyo con notas de voz previas para leer
+            extractos selectos a quienes quedaron atrás.</p>
+        </div>
+        <div class="card-legacy reveal" style="transition-delay: 0.4s">
+          <h3 class="cl-title">El Mapa de Vida</h3>
+          <p class="cl-desc">Un gráfico interactivo de la evolución de tus intereses, creencias consolidadas, dudas
+            resueltas y amores mantenidos.</p>
+        </div>
+        <div class="card-legacy reveal" style="transition-delay: 0.55s">
+          <h3 class="cl-title">La Banda Sonora</h3>
+          <p class="cl-desc">Una compilación generativa ambiental basada en el sentimiento general matemático de tus
+            épocas vitales, para acompañar la lectura grupal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. CTA -->
+  <section class="s-cta">
+    <div class="cta-q reveal">¿Qué quedará de ti?</div>
+    <div class="cta-wordmark reveal" style="transition-delay: 0.2s">KAIROS</div>
+    <div class="reveal" style="transition-delay: 0.4s">
+      <button class="btn-kairos primary" style="padding: 16px 40px; font-size: 13px;">Comenzar Mi Diario</button>
+    </div>
+    <div class="cta-footer">Zero Knowledge · Tu llave, solo tuya</div>
+  </section>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      // 1. Oberservador de Intersección (Fade + Float up)
+      const observerArgs = { root: null, rootMargin: '0px', threshold: 0.15 };
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, observerArgs);
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+      // 2. Lógica de Navbar (Aparece al subir)
+      let lastScroll = 0;
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        const currentScroll = window.pageYOffset;
+        // Ocultar si bajamos y pasamos de la hero section
+        if (currentScroll > lastScroll && currentScroll > 200) {
+          navbar.classList.remove('visible');
+        }
+        // Mostrar si subimos
+        else if (currentScroll < lastScroll && currentScroll > 100) {
+          navbar.classList.add('visible');
+        }
+        // Ocultar al top
+        else if (currentScroll <= 100) {
+          navbar.classList.remove('visible');
+        }
+        lastScroll = currentScroll;
+      });
+
+      // 3. Efecto Parallax muy sutil en Hero
+      const heroBg = document.getElementById('heroBg');
+      window.addEventListener('scroll', () => {
+        const scrolled = window.scrollY;
+        if (scrolled < window.innerHeight) {
+          heroBg.style.transform = `translateY(${scrolled * 0.15}px)`;
+        }
+      });
+
+      // 4. Cursor Personalizado con Lag (Gold Dot)
+      const cursor = document.getElementById('cursor-dot');
+      let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+      let cursorX = mouseX, cursorY = mouseY;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+      });
+
+      function animateCursor() {
+        const lag = 0.15;
+        cursorX += (mouseX - cursorX) * lag;
+        cursorY += (mouseY - cursorY) * lag;
+
+        cursor.style.transform = `translate(calc(${cursorX}px - 50%), calc(${cursorY}px - 50%))`;
+        requestAnimationFrame(animateCursor);
+      }
+
+      const elementsHover = document.querySelectorAll('a, button, .col-pillar, .sidebar-period, .msg-recipient, .card-legacy');
+      elementsHover.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          cursor.style.transform = `translate(calc(${cursorX}px - 50%), calc(${cursorY}px - 50%)) scale(2)`;
+          cursor.style.opacity = '0.5';
+          cursor.style.boxShadow = '0 0 10px rgba(201,168,76,0.6)';
+        });
+        el.addEventListener('mouseleave', () => {
+          cursor.style.opacity = '1';
+          cursor.style.boxShadow = 'none';
+        });
+      });
+
+      animateCursor();
+    });
+  </script>
+</body>
+
+</html>
